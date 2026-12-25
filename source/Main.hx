@@ -19,7 +19,7 @@ class Main
 
   static final startingHeight:Int = 720;
 
-  static final title:String = 'Friday Night Funkin\': Heaps Engine';
+  static final title:String = 'Friday Night Funkin\': Kinetic Engine';
 
   static final startingScene:Class<h2d.Scene> = funkin.InitScene;
 

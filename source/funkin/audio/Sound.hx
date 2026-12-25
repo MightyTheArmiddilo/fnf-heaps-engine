@@ -5,6 +5,11 @@ import miniaudio.Miniaudio.StreamDecoder;
 import miniaudio.types.PanMode;
 import hxd.res.Resource;
 
+// FIXME: All sounds seem to stop randomly for a moment while playing?
+
+/**
+ * A wrapper class for Miniaudio sound.
+ */
 class Sound
 {
   public var time(get, set):Float;

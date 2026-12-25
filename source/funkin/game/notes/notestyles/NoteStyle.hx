@@ -7,16 +7,25 @@ import funkin.graphics.Sprite;
 import funkin.util.animation.AnimationUtil;
 
 /**
- * A class for handling a note style,
+ * A class for handling a NoteStyle,
  * including functions for providing
  * note style components.
  */
 class NoteStyle
 {
+  /**
+   * The identifier for this NoteStyle.
+   */
   public final id:String;
 
+  /**
+   * The NoteStyleData for this NoteStyle.
+   */
   public final data:NoteStyleData;
 
+  /**
+   * Whether or not this NoteStyle already cached its assets.
+   */
   public var cachedAssets:Bool = false;
 
   public function new(id:String, data:NoteStyleData)
@@ -25,6 +34,10 @@ class NoteStyle
     this.data = data;
   }
 
+  /**
+   * Registers all tiles and animations associated with this NoteStyle 
+   * that aren't already cached in `Cache`.
+   */
   public function cacheAssets():Void
   {
     var dummy = new Sprite();
@@ -55,11 +68,21 @@ class NoteStyle
     cachedAssets = true;
   }
 
+  /**
+   * Makes this NoteStyle believe it hasn't cached its assets.
+   */
   public function cleanup()
   {
     cachedAssets = false;
   }
 
+  /**
+   * Constructs a strumline note from a sprite using this NoteStyle.
+   *
+   * @param note The sprite to modify.
+   * @param dir The direction of the note.
+   * @return The constructed strumline note.
+   */
   public function constructStrumNote(note:Sprite, dir:Int):Sprite
   {
     note.clearAnimations();
@@ -130,6 +153,13 @@ class NoteStyle
     return note;
   }
 
+  /**
+   * Constructs a note from a sprite using this NoteStyle.
+   *
+   * @param note The sprite to modify.
+   * @param dir The direction of the note.
+   * @return The constructed note.
+   */
   public function constructNote(note:Sprite, dir:Int):Sprite
   {
     note.clearAnimations();
@@ -169,6 +199,13 @@ class NoteStyle
     return note;
   }
 
+  /**
+   * Constructs a hold note from a sprite using this NoteStyle.
+   *
+   * @param note The sprite to modify.
+   * @param dir The direction of the note.
+   * @return The constructed hold note.
+   */
   public function constructHoldNote(note:HoldNote, dir:Int):HoldNote
   {
     note.clearAnimations();
@@ -211,6 +248,13 @@ class NoteStyle
     return note;
   }
 
+  /**
+   * Constructs a hold cover from a sprite using this NoteStyle.
+   *
+   * @param cover The sprite to modify.
+   * @param dir The direction of the note.
+   * @return The constructed hold cover.
+   */
   public function constructHoldCover(cover:Sprite, dir:Int):Sprite
   {
     if (!data.assets.holdCover.data.enabled) return cover;
@@ -281,6 +325,13 @@ class NoteStyle
     return cover;
   }
 
+  /**
+   * Constructs a judgement from a sprite using this NoteStyle.
+   *
+   * @param judgement The sprite to modify.
+   * @param name The name of the judgement.
+   * @return The constructed judgement.
+   */
   public function constructJudgment(judgement:Sprite, name:String):Sprite
   {
     judgement.clearAnimations();
@@ -325,6 +376,13 @@ class NoteStyle
     return null;
   }
 
+  /**
+   * Constructs a combo number from a sprite using this NoteStyle.
+   *
+   * @param number The sprite to modify.
+   * @param num The number to use.
+   * @return The constructed combo number.
+   */
   public function constructNumber(number:Sprite, num:String):Sprite
   {
     number.clearAnimations();
@@ -365,6 +423,13 @@ class NoteStyle
     return Reflect.field(data.assets.combo.numbers, 'num$num');
   }
 
+  /**
+   * Constructs a note splash from a sprite using this NoteStyle.
+   *
+   * @param note The sprite to modify.
+   * @param splash The direction of the note.
+   * @return The constructed note splash.
+   */
   public function constructNoteSplash(splash:Sprite, dir:Int):Sprite
   {
     if (!data.assets.noteSplashes.data.enabled) return splash;
