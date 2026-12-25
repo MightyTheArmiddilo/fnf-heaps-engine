@@ -23,6 +23,7 @@ import h2d.RenderContext;
 /**
  * The Scene holding the main gameplay of Friday Night Funkin'.
  */
+// TODO: There seems to be a lagspike sometimes when the player starts playing notes after a moment of not hitting any.
 @:access(hxd.res.Sound)
 class FunkinScene extends MusicBeatScene
 {
