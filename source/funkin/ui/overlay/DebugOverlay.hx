@@ -10,35 +10,45 @@ import h3d.mat.Texture;
 
 class DebugOverlay extends Object
 {
+  public static final DISPLAY_WIDTH:Int = 234;
+  public static final DISPLAY_RIM:Float = 4;
+  public static final DISPLAY_PADDING:Float = 8;
+  public static final DISPLAY_ROUNDING:Float = 10;
+
   public var show(default, set):Bool = true;
 
   function set_show(value:Bool):Bool
   {
     if (value)
     {
+      fpsTxt = new Text(hxd.res.DefaultFont.get());
+      memTxt = new Text(hxd.res.DefaultFont.get());
+      fpsTxt.scale(1.25);
+      memTxt.scale(1.25);
+      var h = Std.int(fpsTxt.textHeight * fpsTxt.scaleY + memTxt.textHeight * memTxt.scaleY + DISPLAY_RIM + DISPLAY_PADDING * 2);
+
       var g = new Graphics();
       g.beginFill(0x353535, 0.5);
-      g.drawRoundedRect(0, 0, 200, 42, 5);
+      g.drawRoundedRect(0, 0, DISPLAY_WIDTH, h, DISPLAY_ROUNDING);
       g.endFill();
 
-      var r = 4;
       g.beginFill(0x555555, 0.5);
-      g.drawRoundedRect(r, r, 200 - r * 2, 42 - r * 2, 5);
+      g.drawRoundedRect(DISPLAY_RIM, DISPLAY_RIM, DISPLAY_WIDTH - DISPLAY_RIM * 2, h - DISPLAY_RIM * 2, DISPLAY_ROUNDING);
       g.endFill();
 
-      var t = new Texture(200, 42, [Target]);
+      var t = new Texture(DISPLAY_WIDTH, h, [Target]);
       g.drawTo(t);
       g = null;
 
       displayBG = new Bitmap(h2d.Tile.fromTexture(t), this);
-      fpsTxt = new Text(hxd.res.DefaultFont.get(), this);
-      memTxt = new Text(hxd.res.DefaultFont.get(), this);
+      addChild(fpsTxt);
+      addChild(memTxt);
       displayBG.x += 10;
       displayBG.y += 10;
-      fpsTxt.x += displayBG.x + r * 2;
-      fpsTxt.y += 15;
-      memTxt.x += displayBG.x + r * 2;
-      memTxt.y += 30;
+      fpsTxt.x += displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
+      fpsTxt.y += displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
+      memTxt.x += displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
+      memTxt.y += fpsTxt.y + fpsTxt.textHeight;
     }
     else
     {
