@@ -17,6 +17,8 @@ class InitScene extends funkin.ui.Scene
     cast(funkin.util.HeapsUtil.getAppWithScene(this).app, App).addScene2D(new funkin.ui.overlay.OverlayScene());
     // funkin.util.HeapsUtil.getAppWithScene(this).win.displayMode = Borderless;
 
-    Global.contexts[0].app.setScene(new funkin.game.FunkinScene());
+    Main.initializeCache();
+
+    Global.contexts[0].app.setScene(new funkin.ui.loading.LoadingScene(funkin.game.FunkinScene.queryAssets, () -> new funkin.game.FunkinScene()));
   }
 }

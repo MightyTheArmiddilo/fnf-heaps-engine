@@ -8,7 +8,7 @@ import h2d.Drawable;
 @:access(h2d.col.Matrix)
 class Sprite extends Drawable
 {
-  public var tile(default, set):Tile;
+  public var tile(default, set):h2d.Tile;
 
   function set_tile(t)
   {
@@ -181,9 +181,12 @@ class Sprite extends Drawable
       hitbox.tile.setSize(tile.width, tile.height);
       hitbox.tile.dx = tile.dx / 2;
       hitbox.tile.dy = tile.dy / 2;
-      hitbox.tile.rotation = tile.rotation;
-      hitbox.tile.skewX = tile.skewX;
-      hitbox.tile.skewY = tile.skewY;
+      if (tile is Tile)
+      {
+        cast(hitbox.tile, Tile).rotation = cast(tile, Tile).rotation;
+        cast(hitbox.tile, Tile).skewX = cast(tile, Tile).skewX;
+        cast(hitbox.tile, Tile).skewY = cast(tile, Tile).skewY;
+      }
       hitbox.visible = showHitbox;
     }
   }

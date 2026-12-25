@@ -121,7 +121,7 @@ class Sound
       if (loop) start(true);
     });
 
-    Cache.sounds.push(this);
+    Cache.sounds.all.push(this);
   }
 
   public function play(loop = false, volume = 1.0):Bool

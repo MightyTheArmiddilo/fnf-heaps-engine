@@ -21,40 +21,21 @@ class DebugOverlay extends Object
   {
     if (value)
     {
-      fpsTxt = new Text(hxd.res.DefaultFont.get());
-      memTxt = new Text(hxd.res.DefaultFont.get());
-      fpsTxt.scale(1.25);
-      memTxt.scale(1.25);
-      var h = Std.int(fpsTxt.textHeight * fpsTxt.scaleY + memTxt.textHeight * memTxt.scaleY + DISPLAY_RIM + DISPLAY_PADDING * 2);
+      debugTxt = new Text(hxd.res.DefaultFont.get());
+      debugTxt.scale(1.25);
 
-      var g = new Graphics();
-      g.beginFill(0x353535, 0.5);
-      g.drawRoundedRect(0, 0, DISPLAY_WIDTH, h, DISPLAY_ROUNDING);
-      g.endFill();
-
-      g.beginFill(0x555555, 0.5);
-      g.drawRoundedRect(DISPLAY_RIM, DISPLAY_RIM, DISPLAY_WIDTH - DISPLAY_RIM * 2, h - DISPLAY_RIM * 2, DISPLAY_ROUNDING);
-      g.endFill();
-
-      var t = new Texture(DISPLAY_WIDTH, h, [Target]);
-      g.drawTo(t);
-      g = null;
-
-      displayBG = new Bitmap(h2d.Tile.fromTexture(t), this);
-      addChild(fpsTxt);
-      addChild(memTxt);
+      displayBG = new Bitmap(null, this);
+      refreshGraphic();
+      addChild(debugTxt);
       displayBG.x += 10;
       displayBG.y += 10;
-      fpsTxt.x += displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
-      fpsTxt.y += displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
-      memTxt.x += displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
-      memTxt.y += fpsTxt.y + fpsTxt.textHeight;
+      debugTxt.x += displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
+      debugTxt.y += displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
     }
     else
     {
       if (children.contains(displayBG)) removeChild(displayBG);
-      if (children.contains(fpsTxt)) removeChild(fpsTxt);
-      if (children.contains(memTxt)) removeChild(memTxt);
+      if (children.contains(debugTxt)) removeChild(debugTxt);
     }
 
     show = value;
@@ -62,26 +43,66 @@ class DebugOverlay extends Object
     return value;
   }
 
+  public var showCache:Bool = true;
+
   private var displayBG:Bitmap;
-  private var fpsTxt:Text;
-  private var memTxt:Text;
+  private var debugTxt:Text;
 
   public var peakMem:Float;
 
+  var lineCount:Int = 0;
+  var prevLineCount:Int = 0;
+
   override function sync(ctx:RenderContext):Void
   {
-    if (fpsTxt != null && memTxt != null && displayBG != null && children.contains(displayBG) && children.contains(fpsTxt) && children.contains(memTxt))
+    if (debugTxt != null && displayBG != null && children.contains(displayBG) && children.contains(debugTxt))
     {
-      fpsTxt.text = 'FPS: ' + Std.string(Math.floor(h3d.Engine.getCurrent().fps));
+      debugTxt.text = 'FPS: ' + Std.string(Math.floor(h3d.Engine.getCurrent().fps));
       var mem = MemoryUtil.getMemory();
       var noFormat = MemoryUtil.getMemory(null, false);
       if (noFormat.num > peakMem) peakMem = noFormat.num;
       var peak = MemoryUtil.getMemory(peakMem);
       var unit = MemoryUtil.getUnitShort(mem.unit);
       var peakUnit = MemoryUtil.getUnitShort(peak.unit);
-      memTxt.text = 'MEM: ' + Std.string(mem.num) + ' $unit / ' + Std.string(peak.num) + ' $peakUnit';
+      debugTxt.text += '\nMEM: ' + Std.string(mem.num) + ' $unit / ' + Std.string(peak.num) + ' $peakUnit';
+      if (showCache)
+      {
+        debugTxt.text += '\n - CACHE -';
+        debugTxt.text += '\nANIMS: ${Cache.animations.all.length}';
+        debugTxt.text += '\nTILES: ${Cache.tiles.all.length}';
+        debugTxt.text += '\nMA_SOUNDS: ${Cache.ma_sounds.length}';
+        debugTxt.text += '\nSOUNDS: ${Cache.sounds.all.length}';
+        debugTxt.text += '\nTEX: ${Cache.textures.all.length}';
+      }
+      lineCount = Math.ceil((debugTxt.textHeight + debugTxt.lineSpacing) / (debugTxt.font.lineHeight + debugTxt.lineSpacing));
+      if (needsRefresh()) refreshGraphic();
+      prevLineCount = lineCount;
     }
 
     super.sync(ctx);
+  }
+
+  function needsRefresh():Bool
+  {
+    return prevLineCount != lineCount;
+  }
+
+  function refreshGraphic():Void
+  {
+    var h = Std.int((debugTxt.textHeight + debugTxt.lineSpacing) * debugTxt.scaleY + DISPLAY_RIM * 2 + DISPLAY_PADDING * 2);
+    var g = new Graphics();
+    g.beginFill(0x353535, 0.5);
+    g.drawRoundedRect(0, 0, DISPLAY_WIDTH, h, DISPLAY_ROUNDING);
+    g.endFill();
+
+    g.beginFill(0x555555, 0.5);
+    g.drawRoundedRect(DISPLAY_RIM, DISPLAY_RIM, DISPLAY_WIDTH - DISPLAY_RIM * 2, h - DISPLAY_RIM * 2, DISPLAY_ROUNDING);
+    g.endFill();
+
+    var t = new Texture(DISPLAY_WIDTH, h, [Target]);
+    g.drawTo(t);
+    g = null;
+
+    displayBG.tile = h2d.Tile.fromTexture(t);
   }
 }

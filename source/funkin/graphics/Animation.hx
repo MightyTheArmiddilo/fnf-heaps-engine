@@ -24,7 +24,7 @@ class Animation
     frames = [];
     this.image = image;
 
-    Cache.animations.push(this);
+    Cache.animations.all.push(this);
   }
 
   public function getTileFromIndex(index:Int):Null<Tile>
@@ -63,7 +63,7 @@ class Animation
 
   public function dispose()
   {
-    for (frame in frames)
+    if (frames != null) for (frame in frames)
     {
       if (frame == null) continue;
       frame.dispose();
@@ -94,7 +94,12 @@ class SparrowFrame implements AnimationFrame
 
   public function getTile(sourceTile:Tile):Tile
   {
-    // if (tile != null) return tile;
+    if (tile != null)
+    {
+      tile.dx = data.rotated ? -data.frameY : -data.frameX;
+      tile.dy = data.rotated ? -data.frameX : -data.frameY;
+      return tile;
+    }
     if (sourceTile == null) return null;
     tile = sourceTile.sub(data.x, data.y, data.width, data.height, data.rotated ? -data.frameY : -data.frameX, data.rotated ? -data.frameX : -data.frameY);
     if (data.rotated) tile.rotation = 90;

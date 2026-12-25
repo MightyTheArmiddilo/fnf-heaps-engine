@@ -45,10 +45,10 @@ class AnimationUtil
     var frames:Array<AnimationFrame> = [];
     var preFrames:Array<SparrowFrameData> = SparrowUtil.framesWithPrefixes(sparrow, [animationData.prefix]);
     if (animationData.indices == null) for (frame in preFrames)
-      frames.push(new SparrowFrame(frame));
+      frames.push({var f = new SparrowFrame(frame); f.getTile(anim.image); f;});
     else
       for (frame in animationData.indices)
-        frames.push(new SparrowFrame(preFrames[frame]));
+        frames.push({var f = new SparrowFrame(preFrames[frame]); f.getTile(anim.image); f;});
 
     anim.frames = frames.copy();
     anim.offsets = animationData.offsets?.copy() ?? [0, 0];

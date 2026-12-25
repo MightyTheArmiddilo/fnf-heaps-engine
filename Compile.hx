@@ -121,6 +121,7 @@ class Compile
 
     addHaxeMacro('addMetadata(\'@:build(funkin.macro.CacheMacro.buildTile())\', \'h2d.Tile\')');
     addHaxeMacro('addMetadata(\'@:build(funkin.macro.CacheMacro.buildSound())\', \'miniaudio.Miniaudio.Sound\')');
+    addHaxeMacro('addMetadata(\'@:build(funkin.macro.CacheMacro.buildTexture())\', \'h3d.mat.Texture\')');
 
     addHaxeMacro('include(\'funkin.game.scoring.builtin\')');
 
@@ -133,6 +134,8 @@ class Compile
     for (i in params.macros)
       buildArgs = buildArgs.concat(i.toArgs());
     for (i in params.defines)
+      buildArgs = buildArgs.concat(i.toArgs());
+    for (i in params.params)
       buildArgs = buildArgs.concat(i.toArgs());
 
     if (params.debug) info('Compiling debug build...');
@@ -147,6 +150,7 @@ class Compile
       dumpArgs = dumpArgs.concat([for (i in params.classPaths) i.toString()]);
       dumpArgs = dumpArgs.concat({var a = [for (i in params.macros) i.dump ? i.toString() : null]; while (a.contains(null)) a.remove(null); a;});
       dumpArgs = dumpArgs.concat([for (i in params.defines) i.toString()]);
+      dumpArgs = dumpArgs.concat([for (i in params.params) i.toString()]);
       while (dumpArgs.contains(''))
         dumpArgs.remove('');
 
@@ -220,6 +224,11 @@ class Compile
     params.macros.push({id: macroNCheese, dump: dump});
   }
 
+  static function addHaxeParam(param:String):Void
+  {
+    params.params.push({id: param});
+  }
+
   static function setHaxeDefine(def:String, active:Bool = true, ?value:String):Void
   {
     for (i in 0...params.defines.length)
@@ -277,6 +286,7 @@ class CompileParams
   public var defines:Array<CompileDefine> = [];
   public var libraries:Array<HaxeLibrary> = [];
   public var macros:Array<HaxeMacro> = [];
+  public var params:Array<HaxeParam> = [];
   public var main:Null<HaxeMain> = null;
   public var compilePath:Null<CompilePath> = null;
   public var classPaths:Array<ClassPath> = [];
@@ -330,6 +340,22 @@ class HaxeMacro
   public function toString():String
   {
     return dump ? '--macro $id' : '';
+  }
+}
+
+@:structInit
+class HaxeParam
+{
+  public var id:String;
+
+  public function toArgs():Array<String>
+  {
+    return ['--$id'];
+  }
+
+  public function toString():String
+  {
+    return '--$id';
   }
 }
 

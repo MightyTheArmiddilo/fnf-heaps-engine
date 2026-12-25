@@ -106,6 +106,7 @@ class Strumline extends InputObject
   {
     noteStyleId = value;
     refreshNoteStyle();
+    if (!noteStyle.cachedAssets) noteStyle.cacheAssets();
     return noteStyleId;
   }
 
@@ -342,6 +343,8 @@ class Strumline extends InputObject
   {
     songNoteData = chart.notes;
 
+    nextNoteIndex = -1;
+
     sortNotes();
 
     warmPools();
@@ -369,20 +372,32 @@ class Strumline extends InputObject
       if (!liveNotes.contains(i)) liveNotes.push(i);
 
       var j = startingNote + 1;
-      while (songNoteData[j] != null && songNoteData[j].time >= songNoteData[i].time - window && songNoteData[j].time <= songNoteData[i].time + rd)
+      while (songNoteData[j] != null
+        && songNoteData[j].time >= songNoteData[i].time - window
+        && songNoteData[j].time <= songNoteData[i].time + rd)
       {
-        liveNotes.push(j);
+        if (!liveNotes.contains(j)) liveNotes.push(j);
         j++;
       }
 
-      if (liveNotes.length > peakNotes.length) peakNotes = liveNotes;
+      if (liveNotes.length > peakNotes.length) peakNotes = liveNotes.copy();
     }
 
     for (i in peakNotes)
     {
-      var note = noteFromData(songNoteData[i]);
-      note.active = false;
-      if (note.holdNote != null) note.holdNote.active = false;
+      noteFromData(songNoteData[i]);
+    }
+
+    for (i in notes)
+    {
+      var n:Note = cast i;
+      n.active = false;
+      activeNotes -= 1;
+      if (n.holdNote != null)
+      {
+        n.holdNote.active = false;
+        activeHoldNotes -= 1;
+      }
     }
 
     for (i in 0...maxSplashes)
@@ -398,7 +413,8 @@ class Strumline extends InputObject
     for (i in 0...comboPopups.maxPopups)
     {
       comboPopups.playJudgement('sick').active = false;
-      for (i in comboPopups.playCombo(0)) i.active = false;
+      for (i in comboPopups.playCombo(0))
+        i.active = false;
     }
   }
 
@@ -599,7 +615,7 @@ class Strumline extends InputObject
         else
         {
           playPress(noteDir);
-          score += Scoring.getGhostPenalty('pbot1');
+          score += Scoring.getGhostPenalty(scoringSystem);
           if (connectedSound != null) connectedSound.volume = 0;
         }
       }

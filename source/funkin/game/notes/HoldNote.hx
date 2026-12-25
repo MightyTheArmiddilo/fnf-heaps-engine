@@ -1,7 +1,7 @@
 package funkin.game.notes;
 
 import h2d.RenderContext;
-import funkin.graphics.Tile;
+import h2d.Tile;
 import funkin.data.SongData.SongNoteData;
 import funkin.graphics.Sprite;
 import funkin.game.notes.notestyles.NoteStyle;

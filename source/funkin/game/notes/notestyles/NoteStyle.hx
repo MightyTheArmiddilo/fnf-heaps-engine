@@ -1,6 +1,6 @@
 package funkin.game.notes.notestyles;
 
-import haxe.display.JsonModuleTypes.JsonTypePathWithParams;
+import funkin.graphics.Animation;
 import funkin.graphics.Tile;
 import funkin.data.NoteStyleData;
 import funkin.graphics.Sprite;
@@ -17,10 +17,47 @@ class NoteStyle
 
   public final data:NoteStyleData;
 
+  public var cachedAssets:Bool = false;
+
   public function new(id:String, data:NoteStyleData)
   {
     this.id = id;
     this.data = data;
+  }
+
+  public function cacheAssets():Void
+  {
+    var dummy = new Sprite();
+    var dummyHold = new HoldNote();
+
+    for (i in 0...4)
+    {
+      constructStrumNote(dummy, i);
+      constructNote(dummy, i);
+      constructHoldCover(dummy, i);
+      constructNoteSplash(dummy, i);
+      constructHoldNote(dummyHold, i);
+    }
+
+    for (i in 0...10)
+    {
+      constructNumber(dummy, '$i');
+    }
+
+    for (i in 0...data.assets.combo.judgements.length)
+    {
+      constructJudgment(dummy, data.assets.combo.judgements[i].id);
+    }
+
+    dummy = null;
+    dummyHold = null;
+
+    cachedAssets = true;
+  }
+
+  public function cleanup()
+  {
+    cachedAssets = false;
   }
 
   public function constructStrumNote(note:Sprite, dir:Int):Sprite
@@ -45,10 +82,45 @@ class NoteStyle
     var xml = '$path.xml';
     var png = '$path.png';
 
-    note.addAnimation(AnimationUtil.animationFromData('idle', dirData.idle, xml, png));
-    note.addAnimation(AnimationUtil.animationFromData('press', dirData.press, xml, png));
-    note.addAnimation(AnimationUtil.animationFromData('confirm', dirData.confirm, xml, png));
-    note.addAnimation(AnimationUtil.animationFromData('confirmHold', dirData.confirmHold, xml, png));
+    var anim:Animation;
+    var key = buildAssetKey('idle:strum$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('idle', dirData.idle, xml, png);
+      Cache.animations.add(anim, key);
+    }
+    note.addAnimation(anim);
+
+    var anim:Animation;
+    var key = buildAssetKey('press:strum$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('press', dirData.press, xml, png);
+      Cache.animations.add(anim, key);
+    }
+    note.addAnimation(anim);
+
+    var anim:Animation;
+    var key = buildAssetKey('confirm:strum$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('confirm', dirData.confirm, xml, png);
+      Cache.animations.add(anim, key);
+    }
+    note.addAnimation(anim);
+
+    var anim:Animation;
+    var key = buildAssetKey('confirmHold:strum$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('confirmHold', dirData.confirmHold, xml, png);
+      Cache.animations.add(anim, key);
+    }
+    note.addAnimation(anim);
 
     note.smooth = !data.pixel;
     if (data.assets.strum.scale == null) data.assets.strum.scale = [1.0, 1.0];
@@ -79,7 +151,15 @@ class NoteStyle
     var path = data.assets.note.assetPath;
     var xml = '$path.xml';
     var png = '$path.png';
-    note.addAnimation(AnimationUtil.animationFromData('idle', dirData, xml, png));
+    var anim:Animation;
+    var key = buildAssetKey('idle:note$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('idle', dirData, xml, png);
+      Cache.animations.add(anim, key);
+    }
+    note.addAnimation(anim);
 
     note.smooth = !data.pixel;
     if (data.assets.note.scale == null) data.assets.note.scale = [1.0, 1.0];
@@ -96,7 +176,13 @@ class NoteStyle
 
     var path = data.assets.hold.assetPath;
     var png = '$path.png';
-    var fullTile = Tile.fromh2d(hxd.Res.load(png).toTile());
+    var fullTile:Tile;
+    if (Cache.tiles.exists(png)) fullTile = Tile.fromh2d(Cache.tiles.get(png));
+    else
+    {
+      fullTile = Tile.fromh2d(hxd.Res.load(png).toTile());
+      Cache.tiles.add(fullTile, png);
+    }
     note.smooth = !data.pixel;
     if (data.assets.hold.scale == null) data.assets.hold.scale = [1.0, 1.0];
     var width = fullTile.width / 8;
@@ -105,8 +191,21 @@ class NoteStyle
     note.graphicHeight = height * data.assets.hold.scale[1] ?? 1.0;
     @:privateAccess
     {
-      note.hold = fullTile.sub((width * 2) * dir, 0, width, fullTile.height);
-      note.end = fullTile.sub((width * 2) * dir + width, 0, width, fullTile.height * (data.pixel ? 1 : 0.9));
+      var key = '$png:hold$dir';
+      if (Cache.tiles.exists(key)) note.hold = Cache.tiles.get(key);
+      else
+      {
+        note.hold = fullTile.sub((width * 2) * dir, 0, width, fullTile.height);
+        Cache.tiles.add(note.hold, key);
+      }
+
+      var key = '$png:end$dir';
+      if (Cache.tiles.exists(key)) note.end = Cache.tiles.get(key);
+      else
+      {
+        note.end = fullTile.sub((width * 2) * dir + width, 0, width, fullTile.height * (data.pixel ? 1 : 0.9));
+        Cache.tiles.add(note.end, key);
+      }
     }
 
     return note;
@@ -114,6 +213,8 @@ class NoteStyle
 
   public function constructHoldCover(cover:Sprite, dir:Int):Sprite
   {
+    if (!data.assets.holdCover.data.enabled) return cover;
+
     cover.clearAnimations();
 
     var dirData = switch (dir)
@@ -136,19 +237,40 @@ class NoteStyle
 
     data.assets.holdCover.offsets ??= [0, 0];
 
-    var anim = AnimationUtil.animationFromData('start', dirData.start, xml, png);
-    anim.offsets[0] += data.assets.holdCover?.offsets[0];
-    anim.offsets[1] += data.assets.holdCover?.offsets[1];
+    var anim:Animation;
+    var key = buildAssetKey('start:cover$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('start', dirData.start, xml, png);
+      Cache.animations.add(anim, key);
+      anim.offsets[0] += data.assets.holdCover?.offsets[0];
+      anim.offsets[1] += data.assets.holdCover?.offsets[1];
+    }
     cover.addAnimation(anim);
 
-    var anim = AnimationUtil.animationFromData('hold', dirData.hold, xml, png);
-    anim.offsets[0] += data.assets.holdCover?.offsets[0];
-    anim.offsets[1] += data.assets.holdCover?.offsets[1];
+    var anim:Animation;
+    var key = buildAssetKey('hold:cover$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('hold', dirData.hold, xml, png);
+      Cache.animations.add(anim, key);
+      anim.offsets[0] += data.assets.holdCover?.offsets[0];
+      anim.offsets[1] += data.assets.holdCover?.offsets[1];
+    }
     cover.addAnimation(anim);
 
-    var anim = AnimationUtil.animationFromData('end', dirData.end, xml, png);
-    anim.offsets[0] += data.assets.holdCover?.offsets[0];
-    anim.offsets[1] += data.assets.holdCover?.offsets[1];
+    var anim:Animation;
+    var key = buildAssetKey('end:cover$dir');
+    if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+    else
+    {
+      anim = AnimationUtil.animationFromData('end', dirData.end, xml, png);
+      Cache.animations.add(anim, key);
+      anim.offsets[0] += data.assets.holdCover?.offsets[0];
+      anim.offsets[1] += data.assets.holdCover?.offsets[1];
+    }
     cover.addAnimation(anim);
 
     cover.smooth = !data.pixel;
@@ -169,7 +291,12 @@ class NoteStyle
     {
       var path = jData.data.assetPath;
       var png = '$path.png';
-      judgement.loadFromImage(png);
+      if (Cache.tiles.exists(png)) judgement.tile = Cache.tiles.get(png);
+      else
+      {
+        judgement.loadFromImage(png);
+        Cache.tiles.add(judgement.tile, png);
+      }
 
       judgement.smooth = !data.pixel;
       if (jData.data.scale == null) jData.data.scale = [1, 1];
@@ -183,7 +310,7 @@ class NoteStyle
     }
     else
     {
-      judgement.tile = Tile.fromh2d(h2d.Tile.fromColor(0xFFFFFFFF, 1, 1, 0));
+      judgement.tile = h2d.Tile.fromColor(0xFFFFFFFF, 1, 1, 0);
     }
 
     return judgement;
@@ -208,7 +335,12 @@ class NoteStyle
     {
       var path = nData.assetPath;
       var png = '$path.png';
-      number.loadFromImage(png);
+      if (Cache.tiles.exists(png)) number.tile = Cache.tiles.get(png);
+      else
+      {
+        number.loadFromImage(png);
+        Cache.tiles.add(number.tile, png);
+      }
 
       number.smooth = !data.pixel;
       if (nData.scale == null) nData.scale = [1, 1];
@@ -260,11 +392,19 @@ class NoteStyle
     if (data.assets.noteSplashes?.offsets == null) data.assets.noteSplashes.offsets = [0, 0];
     if (data.assets.noteSplashes.scale == null) data.assets.noteSplashes.scale = [1, 1];
 
-    for (i in 0...splashData?.length)
+    for (i in 0...splashData?.length ?? 0)
     {
-      var anim = AnimationUtil.animationFromData('splash' + Std.string(i + 1), splashData[i], xml, png);
-      anim.offsets[0] = anim.offsets[0] + (data.assets.noteSplashes?.offsets[0] ?? 0);
-      anim.offsets[1] = anim.offsets[1] + (data.assets.noteSplashes?.offsets[1] ?? 0);
+      var anim:Animation;
+      var animName:String = 'splash' + Std.string(i + 1);
+      var key = buildAssetKey('$animName:splash$dir');
+      if (Cache.animations.exists(key)) anim = Cache.animations.get(key);
+      else
+      {
+        anim = AnimationUtil.animationFromData(animName, splashData[i], xml, png);
+        Cache.animations.add(anim, key);
+        anim.offsets[0] = anim.offsets[0] + (data.assets.noteSplashes?.offsets[0] ?? 0);
+        anim.offsets[1] = anim.offsets[1] + (data.assets.noteSplashes?.offsets[1] ?? 0);
+      }
       var variance = data.assets.noteSplashes.data.framerateVariance;
       var fr = data.assets.noteSplashes.data.framerate < 1 ? anim.frameRate : data.assets.noteSplashes.data.framerate;
       anim.frameRate = fr + Random.int(-variance, variance);
@@ -277,6 +417,11 @@ class NoteStyle
     splash.scaleY = data.assets.noteSplashes?.scale[1] ?? 1;
 
     return splash;
+  }
+
+  public function buildAssetKey(key:String):String
+  {
+    return 'notestyle:$id:$key';
   }
 
   public function toString():String

@@ -82,6 +82,19 @@ class Main
   }
 
   /**
+   * Caches some permanent entries.
+   */
+  static function initializeCache():Void
+  {
+    funkin.Cache.textures.add(hxd.res.DefaultFont.get().tile.getTexture(), 'font:heaps-default', true);
+
+    for (i in 0...128)
+    {
+      if (hxd.res.DefaultFont.get().hasChar(i)) funkin.Cache.tiles.add(hxd.res.DefaultFont.get().getChar(i).t, 'font:heaps-default:$i', true);
+    }
+  }
+
+  /**
    * `resourcesPath` pointing to a non existent path makes compile die cuz embed,
    * so instead we do it like this, allowing for things like `REDIRECT_ASSETS`.
    * 

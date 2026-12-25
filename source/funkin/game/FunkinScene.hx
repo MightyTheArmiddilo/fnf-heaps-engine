@@ -1,5 +1,7 @@
 package funkin.game;
 
+import funkin.data.NoteStyleHandler;
+import funkin.ui.loading.LoadingScene.AssetPath;
 import funkin.graphics.Yuri;
 import funkin.game.notes.HoldNote;
 import funkin.util.NumberUtil;
@@ -24,6 +26,20 @@ import h2d.RenderContext;
 @:access(hxd.res.Sound)
 class FunkinScene extends MusicBeatScene
 {
+  public static function queryAssets():Array<AssetPath>
+  {
+    var results = [];
+
+    results = results.concat(NoteStyleHandler.queryAssets('funkin'));
+
+    results.push({path: 'game/songs/blissful-erect/Inst.ogg', type: SOUND});
+    results.push({path: 'game/songs/blissful-erect/Voices-qt.ogg', type: SOUND});
+    results.push({path: 'game/songs/blissful-erect/Voices-bf.ogg', type: SOUND});
+    results.push({path: 'game/songs/blissful-erect/chart.json', type: TEXT});
+
+    return results;
+  }
+
   var songId:String = 'blissful-erect';
 
   var inst:Sound;
@@ -57,13 +73,13 @@ class FunkinScene extends MusicBeatScene
     peaks.y = 100;
 
     trace(' AUDIO '.bg_red() + ' Loading instrumental...');
-    inst = new Sound('game/songs/$songId/Inst.ogg');
+    inst = Cache.sounds.get('game/songs/$songId/Inst.ogg');
 
     trace(' AUDIO '.bg_red() + ' Loading opponent vocals...');
-    oppVocals = new Sound('game/songs/$songId/Voices-qt.ogg');
+    oppVocals = Cache.sounds.get('game/songs/$songId/Voices-qt.ogg');
 
     trace(' AUDIO '.bg_red() + ' Loading player vocals...');
-    playerVocals = new Sound('game/songs/$songId/Voices-bf.ogg');
+    playerVocals = Cache.sounds.get('game/songs/$songId/Voices-bf.ogg');
 
     playerStrumline = new Strumline(this, 'funkin', playerVocals, 'pbot1', this);
     playerStrumline.x = (width / 2 + Constants.STRUMLINE_X_OFFSET);

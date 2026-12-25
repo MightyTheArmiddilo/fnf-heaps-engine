@@ -10,7 +10,7 @@ class CacheMacro
   {
     var fields:Array<Field> = Context.getBuildFields();
 
-    addExprToConstructor(fields, macro funkin.Cache.tiles.push(this));
+    addExprToConstructor(fields, macro funkin.Cache.tiles.all.push(this));
 
     return fields;
   }
@@ -20,6 +20,15 @@ class CacheMacro
     var fields:Array<Field> = Context.getBuildFields();
 
     addExprToConstructor(fields, macro funkin.Cache.ma_sounds.push(this));
+
+    return fields;
+  }
+
+  public static macro function buildTexture():Array<Field>
+  {
+    var fields:Array<Field> = Context.getBuildFields();
+
+    addExprToConstructor(fields, macro funkin.Cache.textures.all.push(this));
 
     return fields;
   }

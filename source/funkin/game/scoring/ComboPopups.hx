@@ -150,10 +150,14 @@ class ComboPopups extends Object
       if (str.length == 2) str = '0$str';
       var la = findLeastAlpha(judgements.children);
       if (la != null) la.active = false;
+      judgements.children.remove(la);
+      judgements.children.push(la);
       for (_ in 0...str.length)
       {
         var la = findLeastAlpha(numbers.children);
         if (la != null) la.active = false;
+        numbers.children.remove(la);
+        numbers.children.push(la);
       }
     }
     playJudgement(judgement);
@@ -165,7 +169,7 @@ class ComboPopups extends Object
     var least:Object = null;
     for (i in arr)
     {
-      if (i == null) if (i.alpha < least?.alpha ?? 1) least = i;
+      if (i != null) if (i.alpha < least?.alpha ?? 1) least = i;
     }
 
     return cast least;

@@ -2,41 +2,29 @@ package funkin;
 
 class Cache
 {
-  public static var tiles:Array<h2d.Tile> = [];
-  public static var animations:Array<funkin.graphics.Animation> = [];
+  public static var tiles:CacheSet<h2d.Tile> = new CacheSet();
+  public static var animations:CacheSet<funkin.graphics.Animation> = new CacheSet();
   public static var ma_sounds:Array<miniaudio.Miniaudio.Sound> = [];
-  public static var sounds:Array<funkin.audio.Sound> = [];
+  public static var sounds:CacheSet<funkin.audio.Sound> = new CacheSet();
+  public static var textures:CacheSet<h3d.mat.Texture> = new CacheSet();
 
-  public static function cleanup()
+  public static function cleanup(permanent:Bool = false, all:Bool = false)
   {
-    cleanupTiles();
-    cleanupAnimations();
-    cleanupSounds();
-    cleanupMASounds();
+    cleanupAnimations(permanent, all);
+    cleanupSounds(permanent, all);
+    if (all) cleanupMASounds();
+    cleanupTiles(permanent, all);
+    cleanupTextures(permanent, all);
   }
 
-  public static function cleanupTiles()
+  public static function cleanupTiles(permanent:Bool = false, all:Bool = false)
   {
-    for (tile in tiles)
-    {
-      if (tile == null) continue;
-      if (!tile.isDisposed()) tile.dispose();
-      tile = null;
-    }
-
-    tiles = [];
+    tiles.cleanup(permanent, all);
   }
 
-  public static function cleanupAnimations()
+  public static function cleanupAnimations(permanent:Bool = false, all:Bool = false)
   {
-    for (anim in animations)
-    {
-      if (anim == null) continue;
-      anim.dispose();
-      anim = null;
-    }
-
-    animations = [];
+    animations.cleanup(permanent, all);
   }
 
   public static function cleanupMASounds()
@@ -51,15 +39,78 @@ class Cache
     ma_sounds = [];
   }
 
-  public static function cleanupSounds()
+  public static function cleanupSounds(permanent:Bool = false, all:Bool = false)
   {
-    for (sound in sounds)
+    sounds.cleanup(permanent, all);
+  }
+
+  public static function cleanupTextures(permanent:Bool = false, all:Bool = false)
+  {
+    textures.cleanup(permanent, all);
+  }
+}
+
+class CacheSet<T:Disposable>
+{
+  public var permanent:Map<String, T> = [];
+  public var current:Map<String, T> = [];
+  public var all:Array<T> = [];
+
+  public function new() {}
+
+  public function cleanup(permanent:Bool = false, all:Bool = false)
+  {
+    for (entry in current.keys())
     {
-      if (sound == null) continue;
-      sound.dispose();
-      sound = null;
+      if (current[entry] is h2d.Tile && cast(current[entry], h2d.Tile).isDisposed()) continue;
+      current[entry].dispose();
+      current.remove(entry);
     }
 
-    sounds = [];
+    if (permanent)
+    {
+      for (entry in this.permanent.keys())
+      {
+        if (this.permanent[entry] is h2d.Tile && cast(this.permanent[entry], h2d.Tile).isDisposed()) continue;
+        this.permanent[entry].dispose();
+        this.permanent.remove(entry);
+      }
+    }
+
+    if (all)
+    {
+      for (entry in this.all)
+      {
+        if (entry is h2d.Tile && cast(entry, h2d.Tile).isDisposed()) continue;
+        entry.dispose();
+      }
+
+      this.all = [];
+    }
   }
+
+  public function add(entry:T, key:String, permanent:Bool = false):Void
+  {
+    if (permanent) this.permanent[key] = entry;
+    else
+      current[key] = entry;
+  }
+
+  public function get(key:String):Null<T>
+  {
+    if (current.exists(key)) return current[key];
+    else if (permanent.exists(key)) return permanent[key];
+    else
+      return null;
+  }
+
+  public function exists(key:String):Bool
+  {
+    return current.exists(key) || permanent.exists(key);
+  }
+}
+
+typedef Disposable =
+{
+  function dispose():Void;
 }
