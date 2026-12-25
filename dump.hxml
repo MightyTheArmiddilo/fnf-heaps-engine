@@ -1,0 +1,37 @@
+-lib heaps
+
+-lib hlsdl
+
+-lib hlminiaudio
+
+-lib random
+
+-lib domkit
+
+--main Main
+
+-hl export/windows/debug/bin/Main.hl
+
+-cp source
+
+--macro funkin.macro.Midbuild.run()
+
+--macro addMetadata('@:build(funkin.macro.CacheMacro.buildTile())', 'h2d.Tile')
+
+--macro addMetadata('@:build(funkin.macro.CacheMacro.buildSound())', 'miniaudio.Miniaudio.Sound')
+
+--macro include('funkin.game.scoring.builtin')
+
+-D debug
+
+-D multidriver
+
+-D no-deprecation-warnings
+
+-D resourcesPath=assets
+
+-D REDIRECT_ASSETS
+
+-D windowSize=1280x720
+
+-D windowTitle=Friday Night Funkin': Heaps Engine

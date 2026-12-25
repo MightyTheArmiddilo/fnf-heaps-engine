@@ -1,5 +1,6 @@
 package;
 
+import funkin.util.AssetUtil;
 import funkin.input.Controls.KeyCodes;
 import funkin.input.Controls.ControlEvent;
 import hxd.res.Loader;
@@ -22,11 +23,22 @@ class Main
 
   static final startingScene:Class<h2d.Scene> = funkin.InitScene;
 
+  static public final loopSignal:funkin.util.Signal<Void->Void> = new funkin.util.Signal<Void->Void>(function() {
+    for (h in loopSignal.handlers)
+    {
+      if (h == null || h.listener == null) continue;
+      h.listener();
+      if (h.dispatchOnce) loopSignal.remove(h.listener);
+    }
+  });
+
   static function main():Void
   {
     hl.UI.closeConsole();
 
     trace(' KINETIC ENGINE '.bg_orange().bold() + ' Let\'s get funky!');
+
+    hxd.res.Resource.LIVE_UPDATE = true;
 
     #if REDIRECT_ASSETS
     setupFileSystem('../../../../assets');
@@ -34,7 +46,9 @@ class Main
     setupFileSystem('assets');
     #end
 
-    var startingApp = Global.newContext(new funkin.Game(startingScene));
+    @:privateAccess hxd.snd.Manager.get().targetRate = 480000;
+
+    var startingApp = Global.newContext(new funkin.App(startingScene));
     startingApp.win.resize(startingWidth, startingHeight);
     @:privateAccess startingApp.win.window.center();
     startingApp.win.title = title;
@@ -42,6 +56,14 @@ class Main
     startingApp.win.setIcon(funkin.macro.AppIcon.getAppIcon().toImage().toBitmap());
 
     initializeClasses();
+
+    /*for (p in AssetUtil.getFilesInDir('plugins', function(res:hxd.res.Any) {
+        return res.entry.extension == 'hl';
+      }))
+      {
+        trace('assets/' + p.entry.path);
+        HLApi.loadPlugin('assets/' + p.entry.path);
+    }*/
   }
 
   static function initializeClasses():Void
@@ -51,6 +73,12 @@ class Main
     kinetic.ui.KineticUI.initialize();
 
     funkin.data.NoteStyleHandler.initialize();
+
+    funkin.game.scoring.Scoring.initialize();
+
+    miniaudio.Miniaudio.init();
+
+    // trace(funkin.data.NoteStyleHandler.noteStyles['funkin'].data.assets.noteSplashes.data);
   }
 
   /**
@@ -64,11 +92,23 @@ class Main
     hxd.Res.loader = new Loader(new LocalFileSystem(assetPath, null));
   }
 
+  static function mainLoop():Void
+  {
+    loopSignal.dispatch();
+
+    miniaudio.Miniaudio.update();
+  }
+
   static function loopFunc(_:Float):Void
   {
     if (hxd.Key.isPressed(KeyCodes.F5))
     {
       funkin.util.ReloadUtil.reloadAssets();
+    }
+
+    if (funkin.input.Controls.get('fullscreen').pressed)
+    {
+      Global.contexts[0].win.displayMode = Global.contexts[0].win.displayMode == Borderless ? Windowed : Borderless;
     }
   }
 }

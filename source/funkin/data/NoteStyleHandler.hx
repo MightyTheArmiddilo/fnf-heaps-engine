@@ -28,6 +28,9 @@ class NoteStyleHandler
       var data = Json.parse(json.toText());
 
       noteStyles[id] = new NoteStyle(id, data);
+      trace(' NOTESTYLE '.bold().bg_cyan() + ' Registered $id NoteStyle to NoteStyle registry');
     }
+
+    trace(' NOTESTYLE '.bold().bg_cyan() + ' Registered ${[for (i in noteStyles) null].length} NoteStyles');
   }
 }

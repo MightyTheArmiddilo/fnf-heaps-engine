@@ -15,18 +15,24 @@
       "url": "https://github.com/HaxeFoundation/hashlink"
     },
     {
-      "name": "hlopenal",
+      "name": "hldx",
       "type": "git",
-      "dir": "libs/openal",
+      "dir": "libs/directx",
       "ref": "6d5e7a25ff047fa1fd96e9aaaf7aa13eebba8ee5",
       "url": "https://github.com/HaxeFoundation/hashlink"
+    },
+    {
+      "name": "hlminiaudio",
+      "type": "git",
+      "ref": "0a9fd6c571a5e38511c049b02ace00a7a829f2bc",
+      "url": "https://github.com/dtwotwo/hlminiaudio"
     },
     {
       "name": "hxcpp",
       "type": "git",
       "dir": null,
-      "ref": "9d966035e9e6be595f8f058ef96c5c852c7de27d",
-      "url": "https://github.com/haxefoundation/hxcpp"
+      "ref": "2e969d0154ac536c1b5a5c89d2c2b73d7126bd2e",
+      "url": "https://github.com/FunkinCrew/hxcpp"
     },
     {
       "name": "heaps",

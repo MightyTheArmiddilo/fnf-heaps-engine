@@ -9,7 +9,7 @@ import funkin.data.SongData.SongChartData;
  */
 class VSliceChartConverter
 {
-  public static function convertChart(contents:String):SongChartData
+  public static function convertChart(contents:String, side:Int, diff:String = 'hard'):SongChartData
   {
     var vChart = parseChart(contents);
 
@@ -19,9 +19,10 @@ class VSliceChartConverter
         notes: []
       };
 
-    for (note in vChart.notes['hard'])
+    for (note in vChart.notes[diff])
     {
-      result.notes.push({time: note.time, dir: note.data % 4});
+      var nSide = note.data < 4 ? 0 : 1;
+      if (side == nSide) result.notes.push({time: note.time, dir: note.data % 4, length: note.length});
     }
 
     return result;
@@ -41,6 +42,7 @@ class VSliceChartConverter
         {
           var r = new VSliceNoteData(n.time ?? n.t);
           r.data = n.data ?? n.d;
+          r.length = n.length ?? n.l;
           r;
         }
       ];
@@ -65,6 +67,8 @@ class VSliceNoteData
   public var time:Float;
 
   public var data:Int;
+
+  public var length:Float;
 
   public function new(time:Float)
   {

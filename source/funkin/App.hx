@@ -1,14 +1,14 @@
 package funkin;
 
 import hxd.SceneEvents.InteractiveScene;
-import hxd.App;
+import hxd.App as HeapsApp;
 import h2d.Scene;
 import funkin.util.Signal;
 
 /**
  * This App has some extra features added to it for convenience.
  */
-class Game extends App
+class App extends HeapsApp
 {
   public var updateSignal:Signal<Float->Void>;
 

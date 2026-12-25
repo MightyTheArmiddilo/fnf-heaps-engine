@@ -2,17 +2,17 @@ package funkin.util;
 
 import hxd.impl.AppContext;
 import h2d.Scene;
-import hxd.App;
+import hxd.App as HeapsApp;
 
 class HeapsUtil
 {
-  public static function appHasScene(app:App, scene:Scene)
+  public static function appHasScene(app:HeapsApp, scene:Scene)
   {
     var r = app.s2d == scene;
 
-    if (app is Game)
+    if (app is App)
     {
-      var castApp:Game = cast app;
+      var castApp:App = cast app;
       r = r || castApp.topScenes.contains(scene);
     }
 

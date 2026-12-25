@@ -11,9 +11,11 @@ class InitScene extends funkin.ui.Scene
     funkin.input.Controls.init();
     funkin.input.Input.init();
 
-    cast(funkin.util.HeapsUtil.getAppWithScene(this).app, Game).updateSignal.add(Main.loopFunc);
+    cast(funkin.util.HeapsUtil.getAppWithScene(this).app, App).updateSignal.add(Main.loopFunc);
+    hxd.System.setLoop(Main.mainLoop);
 
-    cast(funkin.util.HeapsUtil.getAppWithScene(this).app, Game).addScene2D(new funkin.ui.DebugScene());
+    cast(funkin.util.HeapsUtil.getAppWithScene(this).app, App).addScene2D(new funkin.ui.overlay.OverlayScene());
+    // funkin.util.HeapsUtil.getAppWithScene(this).win.displayMode = Borderless;
 
     Global.contexts[0].app.setScene(new funkin.game.FunkinScene());
   }

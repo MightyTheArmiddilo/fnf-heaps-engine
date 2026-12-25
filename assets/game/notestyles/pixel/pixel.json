@@ -44,6 +44,157 @@
         "up": { "prefix": "noteUp" },
         "right": { "prefix": "noteRight" }
       }
+    },
+    "hold": {
+      "assetPath": "game/notestyles/pixel/assets/note-holds",
+      "scale": [6.0, 6.0],
+      "data": {}
+    },
+    "noteSplashes": {
+      "assetPath": "game/notestyles/pixel/assets/pixelNoteSplash",
+      "scale": [4, 4],
+      "offsets": [-6, -6],
+      "framerate": 33,
+      "data": {
+        "enabled": true,
+        "left": [
+          { "prefix": "purple1" },
+          { "prefix": "purple2" },
+          { "prefix": "purple2" }
+        ],
+        "right": [
+          { "prefix": "orange1" },
+          { "prefix": "orange2" },
+          { "prefix": "orange3" }
+        ],
+        "up": [
+          { "prefix": "green1" },
+          { "prefix": "green2" },
+          { "prefix": "green3" }
+        ],
+        "down": [
+          { "prefix": "blue1" },
+          { "prefix": "blue2" },
+          { "prefix": "blue3" }
+        ]
+      }
+    },
+    "holdCover": {
+      "assetPath": "game/notestyles/pixel/assets/pixel-note-hold-cover",
+      "scale": [6.0, 6.0],
+      "isPixel": true,
+      "offsets": [-68, -14.5],
+      "data": {
+        "enabled": true,
+        "left": {
+          "start": { "prefix": "loop0000" },
+          "hold": { "prefix": "loop", "loop": true },
+          "end": { "prefix": "explode" }
+        },
+        "right": {
+          "start": { "prefix": "loop0000" },
+          "hold": { "prefix": "loop", "loop": true },
+          "end": { "prefix": "explode" }
+        },
+        "up": {
+          "start": { "prefix": "loop0000" },
+          "hold": { "prefix": "loop", "loop": true },
+          "end": { "prefix": "explode" }
+        },
+        "down": {
+          "start": { "prefix": "loop0000" },
+          "hold": { "prefix": "loop", "loop": true },
+          "end": { "prefix": "explode" }
+        }
+      }
+    },
+    "combo": {
+      "judgements": [
+        {
+          "id": "sick",
+          "data": {
+            "assetPath": "game/notestyles/pixel/assets/sick",
+            "scale": [4.2, 4.2],
+            "data": {}
+          }
+        },
+        {
+          "id": "good",
+          "data": {
+            "assetPath": "game/notestyles/pixel/assets/good",
+            "scale": [4.2, 4.2],
+            "data": {}
+          }
+        },
+        {
+          "id": "bad",
+          "data": {
+            "assetPath": "game/notestyles/pixel/assets/bad",
+            "scale": [4.2, 4.2],
+            "data": {}
+          }
+        },
+        {
+          "id": "shit",
+          "data": {
+            "assetPath": "game/notestyles/pixel/assets/shit",
+            "scale": [4.2, 4.2],
+            "data": {}
+          }
+        }
+      ],
+      "numbers": {
+        "num0": {
+          "assetPath": "game/notestyles/pixel/assets/num0",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num1": {
+          "assetPath": "game/notestyles/pixel/assets/num1",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num2": {
+          "assetPath": "game/notestyles/pixel/assets/num2",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num3": {
+          "assetPath": "game/notestyles/pixel/assets/num3",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num4": {
+          "assetPath": "game/notestyles/pixel/assets/num4",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num5": {
+          "assetPath": "game/notestyles/pixel/assets/num5",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num6": {
+          "assetPath": "game/notestyles/pixel/assets/num6",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num7": {
+          "assetPath": "game/notestyles/pixel/assets/num7",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num8": {
+          "assetPath": "game/notestyles/pixel/assets/num8",
+          "scale": [4.2, 4.2],
+          "data": {}
+        },
+        "num9": {
+          "assetPath": "game/notestyles/pixel/assets/num9",
+          "scale": [4.2, 4.2],
+          "data": {}
+        }
+      }
     }
   }
 }

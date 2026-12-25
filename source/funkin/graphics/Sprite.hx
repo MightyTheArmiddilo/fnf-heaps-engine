@@ -38,6 +38,9 @@ class Sprite extends Drawable
     return h;
   }
 
+  public var active:Bool = true;
+  public var animated:Bool = true;
+
   public var curAnim:Animation;
   public var curFrame:Null<Int>;
 
@@ -45,6 +48,7 @@ class Sprite extends Drawable
 
   public var isPlaying:Null<Bool> = false;
   public var finished:Null<Bool> = false;
+  public var onAnimationFinished:Animation->Void;
 
   public var animations:Array<Animation>;
 
@@ -73,7 +77,7 @@ class Sprite extends Drawable
 
   public function playAnim(name:String):Void
   {
-    if (animations == null) return;
+    if (!animated || animations == null) return;
     curFrame = 0;
     curAnim = getAnimation(name);
     timer = 0;
@@ -84,6 +88,7 @@ class Sprite extends Drawable
 
   public function addAnimation(anim:Animation):Void
   {
+    if (!animated) return;
     animations.push(anim);
   }
 
@@ -99,6 +104,7 @@ class Sprite extends Drawable
 
   public function getAnimation(name:String):Null<Animation>
   {
+    if (!animated) return null;
     var r:Animation = null;
     for (anim in animations)
     {
@@ -139,7 +145,7 @@ class Sprite extends Drawable
   {
     super.sync(ctx);
 
-    if (timer != null && curFrame != null && curAnim != null && animations.length > 0 && isPlaying)
+    if (timer != null && curFrame != null && curAnim != null && animations.length > 0 && isPlaying && animated)
     {
       timer += ctx.elapsedTime * curAnim.frameRate;
       var frameCount = 0;
@@ -161,6 +167,7 @@ class Sprite extends Drawable
         {
           curFrame = curAnim.frames.length - 1;
           finished = true;
+          if (onAnimationFinished != null) onAnimationFinished(curAnim);
         }
       }
 
@@ -179,6 +186,12 @@ class Sprite extends Drawable
       hitbox.tile.skewY = tile.skewY;
       hitbox.visible = showHitbox;
     }
+  }
+
+  override function drawRec(ctx:RenderContext)
+  {
+    if (!active) return;
+    super.drawRec(ctx);
   }
 
   override function draw(ctx:RenderContext)
@@ -232,12 +245,11 @@ class Sprite extends Drawable
     final offsetX:Float = ((tile.width * scaleX) - tile.width) / 2;
     final offsetY:Float = ((tile.height * scaleY) - tile.height) / 2;
 
-    final centerX:Float = tile.width / 2;
-    final centerY:Float = tile.height / 2;
+    final centerX:Float = tile.width / 2 + tile.dx;
+    final centerY:Float = tile.height / 2 + tile.dy;
 
     mat.translate(-centerX, -centerY);
-    mat.translate(tile.dx, tile.dy);
-    mat.rotate(tile.rotation);
+    mat.rotate(tile.rotation * (Math.PI / 180));
     mat.skew(tile.skewX, tile.skewY);
 
     if (tile.xFlip)
@@ -252,12 +264,12 @@ class Sprite extends Drawable
       mat.translate(0, tile.height);
     }
 
+    mat.translate(centerX, centerY);
+
     mat.scale(scaleX, scaleY);
     mat.rotate(rotation);
     mat.skew(skewX, skewY);
-    mat.translate(x + offsetX, y + offsetY);
-
-    mat.translate(centerX, centerY);
+    mat.translate(x, y);
 
     if (parent != null)
     {

@@ -1,5 +1,6 @@
 package funkin.util.animation;
 
+import funkin.util.animation.SparrowData.SparrowFrameData;
 import funkin.data.AnimationData;
 import funkin.data.AnimationData.UnnamedAnimationData;
 import funkin.graphics.Animation;
@@ -42,8 +43,12 @@ class AnimationUtil
     var anim = new Animation(name, Tile.fromh2d(hxd.Res.load(imagePath).toTile()));
 
     var frames:Array<AnimationFrame> = [];
-    for (frame in SparrowUtil.framesWithPrefixes(sparrow, [animationData.prefix]))
+    var preFrames:Array<SparrowFrameData> = SparrowUtil.framesWithPrefixes(sparrow, [animationData.prefix]);
+    if (animationData.indices == null) for (frame in preFrames)
       frames.push(new SparrowFrame(frame));
+    else
+      for (frame in animationData.indices)
+        frames.push(new SparrowFrame(preFrames[frame]));
 
     anim.frames = frames.copy();
     anim.offsets = animationData.offsets?.copy() ?? [0, 0];

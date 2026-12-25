@@ -23,6 +23,8 @@ class Animation
     this.name = name;
     frames = [];
     this.image = image;
+
+    Cache.animations.push(this);
   }
 
   public function getTileFromIndex(index:Int):Null<Tile>
@@ -58,6 +60,22 @@ class Animation
 
     return f;
   }
+
+  public function dispose()
+  {
+    for (frame in frames)
+    {
+      if (frame == null) continue;
+      frame.dispose();
+      frame = null;
+    }
+
+    frames = null;
+
+    offsets = null;
+
+    flip = null;
+  }
 }
 
 class SparrowFrame implements AnimationFrame
@@ -78,8 +96,16 @@ class SparrowFrame implements AnimationFrame
   {
     // if (tile != null) return tile;
     if (sourceTile == null) return null;
-    tile = sourceTile.sub(data.x, data.y, data.width, data.height, -data.frameX, -data.frameY);
+    tile = sourceTile.sub(data.x, data.y, data.width, data.height, data.rotated ? -data.frameY : -data.frameX, data.rotated ? -data.frameX : -data.frameY);
+    if (data.rotated) tile.rotation = 90;
     return tile;
+  }
+
+  public function dispose()
+  {
+    if (tile == null) return;
+    if (!tile.isDisposed()) tile.dispose();
+    tile = null;
   }
 }
 
@@ -88,4 +114,6 @@ interface AnimationFrame
   public var name:String;
 
   public function getTile(sourceTile:Tile):Tile;
+
+  public function dispose():Void;
 }

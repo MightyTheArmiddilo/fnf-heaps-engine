@@ -2,3 +2,5 @@
 export
 .build_time
 dump/
+sdk/
+ignore/

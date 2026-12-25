@@ -1,28 +1,43 @@
-package funkin.ui;
+package funkin.ui.overlay;
 
 import funkin.util.MemoryUtil;
+import h2d.Object;
+import h2d.Graphics;
 import h2d.Text;
 import h2d.Bitmap;
 import h2d.RenderContext;
+import h3d.mat.Texture;
 
-class DebugScene extends Scene
+class DebugOverlay extends Object
 {
   public var show(default, set):Bool = true;
 
   function set_show(value:Bool):Bool
   {
-    show = value;
-
     if (value)
     {
-      displayBG = new Bitmap(h2d.Tile.fromColor(0x353535, 200, 42, 0.5), this);
+      var g = new Graphics();
+      g.beginFill(0x353535, 0.5);
+      g.drawRoundedRect(0, 0, 200, 42, 5);
+      g.endFill();
+
+      var r = 4;
+      g.beginFill(0x555555, 0.5);
+      g.drawRoundedRect(r, r, 200 - r * 2, 42 - r * 2, 5);
+      g.endFill();
+
+      var t = new Texture(200, 42, [Target]);
+      g.drawTo(t);
+      g = null;
+
+      displayBG = new Bitmap(h2d.Tile.fromTexture(t), this);
       fpsTxt = new Text(hxd.res.DefaultFont.get(), this);
       memTxt = new Text(hxd.res.DefaultFont.get(), this);
       displayBG.x += 10;
       displayBG.y += 10;
-      fpsTxt.x += 15;
+      fpsTxt.x += displayBG.x + r * 2;
       fpsTxt.y += 15;
-      memTxt.x += 15;
+      memTxt.x += displayBG.x + r * 2;
       memTxt.y += 30;
     }
     else
@@ -31,6 +46,8 @@ class DebugScene extends Scene
       if (children.contains(fpsTxt)) removeChild(fpsTxt);
       if (children.contains(memTxt)) removeChild(memTxt);
     }
+
+    show = value;
 
     return value;
   }
@@ -41,18 +58,11 @@ class DebugScene extends Scene
 
   public var peakMem:Float;
 
-  public function new(fps:Bool = true)
-  {
-    super();
-
-    this.show = fps;
-  }
-
   override function sync(ctx:RenderContext):Void
   {
     if (fpsTxt != null && memTxt != null && displayBG != null && children.contains(displayBG) && children.contains(fpsTxt) && children.contains(memTxt))
     {
-      fpsTxt.text = 'FPS: ' + Std.string(Math.floor(1 / hxd.Timer.elapsedTime));
+      fpsTxt.text = 'FPS: ' + Std.string(Math.floor(h3d.Engine.getCurrent().fps));
       var mem = MemoryUtil.getMemory();
       var noFormat = MemoryUtil.getMemory(null, false);
       if (noFormat.num > peakMem) peakMem = noFormat.num;

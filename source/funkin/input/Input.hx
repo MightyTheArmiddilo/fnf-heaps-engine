@@ -1,6 +1,5 @@
 package funkin.input;
 
-import sys.thread.Thread;
 import funkin.util.Signal;
 import hxd.Window;
 import hxd.Event;
@@ -13,8 +12,6 @@ import hxd.Event;
 class Input
 {
   public static var keyPressed:Array<Float> = [];
-
-  public static var keyThread:Thread;
 
   public static final keyDown:Signal<ControlEvent->Void> = new Signal<ControlEvent->Void>(function(event:ControlEvent) {
     for (h in keyDown.handlers)
@@ -90,24 +87,8 @@ class Input
     }
 
     Window.getInstance().addEventTarget(onEvent);
-
-    // keyThread = Thread.createWithEventLoop(keyLoop);
   }
 
-  /*static function keyLoop():Void
-    {
-      for (key in Type.getClassFields(KeyCodes))
-      {
-        if (key != 'fromName' && key != 'fromInt')
-        {
-          var code = Reflect.field(KeyCodes, key);
-          if (Key.isDown(code))
-          {
-            keyDown.dispatch(new ControlEvent(code));
-          }
-        }
-      }
-  }*/
   static function onEvent(e:Event)
   {
     switch (e.kind)

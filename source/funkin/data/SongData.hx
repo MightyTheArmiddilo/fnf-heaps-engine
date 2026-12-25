@@ -12,4 +12,6 @@ typedef SongNoteData =
   var time:Float;
 
   var dir:Int;
+
+  var length:Float;
 }

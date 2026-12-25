@@ -1,6 +1,5 @@
 package funkin.input;
 
-import sys.thread.Thread;
 import haxe.MainLoop;
 import funkin.util.Signal;
 import hxd.Key;
@@ -20,6 +19,7 @@ class Controls
     _keys['noteDown'] = new FunkinKeybind(['F'], 'noteDown');
     _keys['noteUp'] = new FunkinKeybind(['J'], 'noteUp');
     _keys['noteRight'] = new FunkinKeybind(['K'], 'noteRight');
+    _keys['fullscreen'] = new FunkinKeybind(['F11'], 'fullscreen');
   }
 
   public static function get(bind:String):FunkinKeybind
@@ -30,6 +30,40 @@ class Controls
   public static function setKeys(bind:String, newKeys:Array<String>):Void
   {
     _keys[bind].keys = newKeys;
+  }
+
+  public static function getScheme():Void {}
+
+  public static function isAnyPressed(binds:Array<String>):Bool
+  {
+    for (bind in binds)
+    {
+      if (get(bind).pressed) return true;
+    }
+
+    return false;
+  }
+
+  public static function anyRecognizes(binds:Array<String>, keyCode:Int):Bool
+  {
+    for (bind in binds)
+    {
+      if (get(bind).recognizesKey(keyCode)) return true;
+    }
+
+    return false;
+  }
+
+  public static function getNote(dir:Int):FunkinKeybind
+  {
+    return get( switch (dir)
+    {
+      case 0: 'noteLeft';
+      case 1: 'noteDown';
+      case 2: 'noteUp';
+      case 3: 'noteRight';
+      default: 'noteLeft';
+    });
   }
 }
 

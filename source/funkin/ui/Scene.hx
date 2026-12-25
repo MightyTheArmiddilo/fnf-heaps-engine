@@ -13,6 +13,8 @@ class Scene extends h2d.Scene implements IKeyReciever
   {
     super();
 
+    scaleMode = Stretch(1280, 720);
+
     initKeyEvents();
   }
 

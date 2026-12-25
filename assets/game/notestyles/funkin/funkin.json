@@ -42,6 +42,158 @@
         "up": { "prefix": "noteUp" },
         "right": { "prefix": "noteRight" }
       }
+    },
+    "hold": {
+      "assetPath": "game/notestyles/funkin/assets/note-holds",
+      "scale": [0.7, 1],
+      "data": {}
+    },
+    "holdCover": {
+      "assetPath": "",
+      "offsets": [-95, -75],
+      "data": {
+        "enabled": true,
+        "left": {
+          "assetPath": "game/notestyles/funkin/assets/hold-cover-left",
+          "start": { "prefix": "holdCoverStartPurple" },
+          "hold": { "prefix": "holdCoverPurple", "loop": true },
+          "end": { "prefix": "holdCoverEndPurple" }
+        },
+        "right": {
+          "assetPath": "game/notestyles/funkin/assets/hold-cover-right",
+          "start": { "prefix": "holdCoverStartRed" },
+          "hold": { "prefix": "holdCoverRed", "loop": true },
+          "end": { "prefix": "holdCoverEndRed" }
+        },
+        "up": {
+          "assetPath": "game/notestyles/funkin/assets/hold-cover-up",
+          "start": { "prefix": "holdCoverStartGreen" },
+          "hold": { "prefix": "holdCoverGreen", "loop": true },
+          "end": { "prefix": "holdCoverEndGreen" }
+        },
+        "down": {
+          "assetPath": "game/notestyles/funkin/assets/hold-cover-down",
+          "start": { "prefix": "holdCoverStartBlue" },
+          "hold": { "prefix": "holdCoverBlue", "loop": true },
+          "end": { "prefix": "holdCoverEndBlue" }
+        }
+      }
+    },
+    "noteSplashes": {
+      "assetPath": "game/notestyles/funkin/assets/noteSplashes",
+      "alpha": 0.8,
+      "offsets": [-85, -85],
+      "data": {
+        "enabled": true,
+        "left": [
+          { "prefix": "note impact 1 purple0" },
+          { "prefix": "note impact 2 purple0" }
+        ],
+        "right": [
+          { "prefix": "note impact 1 red0" },
+          { "prefix": "note impact 2 red0" }
+        ],
+        "up": [
+          { "prefix": "note impact 1 green0" },
+          { "prefix": "note impact 2 green0" }
+        ],
+        "down": [
+          { "prefix": "note impact 1  blue0" },
+          { "prefix": "note impact 2 blue0" }
+        ]
+      }
+    },
+    "combo": {
+      "judgements": [
+        {
+          "id": "sick",
+          "data": {
+            "assetPath": "game/notestyles/funkin/assets/sick",
+            "scale": [0.65, 0.65],
+            "offsets": [15.1125, 0],
+            "data": {}
+          }
+        },
+        {
+          "id": "good",
+          "data": {
+            "assetPath": "game/notestyles/funkin/assets/good",
+            "scale": [0.65, 0.65],
+            "offsets": [15.1125, 0],
+            "data": {}
+          }
+        },
+        {
+          "id": "bad",
+          "data": {
+            "assetPath": "game/notestyles/funkin/assets/bad",
+            "scale": [0.65, 0.65],
+            "offsets": [15.1125, 0],
+            "data": {}
+          }
+        },
+        {
+          "id": "shit",
+          "data": {
+            "assetPath": "game/notestyles/funkin/assets/shit",
+            "scale": [0.65, 0.65],
+            "offsets": [15.1125, 0],
+            "data": {}
+          }
+        }
+      ],
+      "numbers": {
+        "num0": {
+          "assetPath": "game/notestyles/funkin/assets/num0",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num1": {
+          "assetPath": "game/notestyles/funkin/assets/num1",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num2": {
+          "assetPath": "game/notestyles/funkin/assets/num2",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num3": {
+          "assetPath": "game/notestyles/funkin/assets/num3",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num4": {
+          "assetPath": "game/notestyles/funkin/assets/num4",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num5": {
+          "assetPath": "game/notestyles/funkin/assets/num5",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num6": {
+          "assetPath": "game/notestyles/funkin/assets/num6",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num7": {
+          "assetPath": "game/notestyles/funkin/assets/num7",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num8": {
+          "assetPath": "game/notestyles/funkin/assets/num8",
+          "scale": [0.45, 0.45],
+          "data": {}
+        },
+        "num9": {
+          "assetPath": "game/notestyles/funkin/assets/num9",
+          "scale": [0.45, 0.45],
+          "data": {}
+        }
+      }
     }
   }
 }

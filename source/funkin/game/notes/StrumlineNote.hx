@@ -30,6 +30,12 @@ class StrumlineNote extends Sprite
 
   public var direction:Int = 0;
 
+  static final CONFIRM_HOLD_TIME:Float = 0.15;
+
+  var confirmHoldTimer:Float = -1;
+
+  public var isPlayer:Bool = false;
+
   public function new(?parent:h2d.Object, noteStyleId:String = 'funkin', dir:Int = 0)
   {
     super(parent);
@@ -40,15 +46,45 @@ class StrumlineNote extends Sprite
     noteStyle.constructStrumNote(this, direction);
   }
 
-  override function playAnim(name:String)
+  override function sync(ctx:h2d.RenderContext)
   {
-    super.playAnim(name);
+    super.sync(ctx);
+
+    if (confirmHoldTimer >= 0)
+    {
+      confirmHoldTimer += dt;
+
+      // Ensure the opponent stops holding the key after a certain amount of time.
+      if (confirmHoldTimer >= CONFIRM_HOLD_TIME)
+      {
+        confirmHoldTimer = -1;
+        playStatic();
+      }
+    }
+  }
+
+  public function playStatic():Void
+  {
+    playAnim('idle');
+    confirmHoldTimer = -1;
+  }
+
+  public function playConfirm():Void
+  {
+    playAnim('confirm');
+    confirmHoldTimer = isPlayer ? -1 : 0;
+  }
+
+  public function playPress():Void
+  {
+    playAnim('press');
+    confirmHoldTimer = -1;
   }
 
   override function set_tile(t:Tile):Tile
   {
-    t.dx = centerX / 2 - t.width / 4;
-    t.dy = centerY / 2 - t.height / 4;
+    t.dx = centerX - t.width / 2;
+    t.dy = centerY - t.height / 2;
     if (curAnim != null)
     {
       t.dx += curAnim.offsets[0];
