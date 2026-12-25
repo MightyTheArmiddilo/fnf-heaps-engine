@@ -5,8 +5,6 @@ import miniaudio.Miniaudio.StreamDecoder;
 import miniaudio.types.PanMode;
 import hxd.res.Resource;
 
-// FIXME: All sounds seem to stop randomly for a moment while playing?
-
 /**
  * A wrapper class for Miniaudio sound.
  */
@@ -117,11 +115,12 @@ class Sound
   public var filePath:String;
 
   private var ma_sound:MASound;
+  private var ma_decoder:StreamDecoder;
 
   public function new(filePath:String)
   {
     this.filePath = filePath;
-    ma_sound = MASound.fromStream(StreamDecoder.fromFile('assets/$filePath'));
+    ma_sound = MASound.fromStream(ma_decoder = StreamDecoder.fromFile('assets/$filePath'));
     ma_sound.setOnComplete(() -> {
       if (loop) start(true);
     });
@@ -160,7 +159,16 @@ class Sound
 
   public function dispose():Void
   {
-    if (ma_sound != null) ma_sound.dispose();
-    ma_sound = null;
+    if (ma_sound != null)
+    {
+      ma_sound.setOnComplete(null);
+      ma_sound.dispose();
+      ma_sound = null;
+    }
+    if (ma_decoder != null)
+    {
+      ma_decoder.dispose();
+      ma_decoder = null;
+    }
   }
 }
