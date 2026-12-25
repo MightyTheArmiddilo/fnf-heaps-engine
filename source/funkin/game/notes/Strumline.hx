@@ -344,7 +344,62 @@ class Strumline extends InputObject
 
     sortNotes();
 
+    warmPools();
+
     scrollSpeed = chart.scrollSpeed;
+  }
+
+  public function warmPools():Void
+  {
+    var rd = renderDistanceMs;
+    var window = Scoring.getHitWindow(scoringSystem);
+
+    var liveNotes:Array<Int> = [];
+    var peakNotes:Array<Int> = [];
+
+    var startingNote:Int = 0;
+    for (i in 0...songNoteData.length)
+    {
+      while (songNoteData[startingNote].time < songNoteData[i].time - window)
+      {
+        liveNotes.remove(startingNote);
+        startingNote++;
+      }
+
+      if (!liveNotes.contains(i)) liveNotes.push(i);
+
+      var j = startingNote + 1;
+      while (songNoteData[j] != null && songNoteData[j].time >= songNoteData[i].time - window && songNoteData[j].time <= songNoteData[i].time + rd)
+      {
+        liveNotes.push(j);
+        j++;
+      }
+
+      if (liveNotes.length > peakNotes.length) peakNotes = liveNotes;
+    }
+
+    for (i in peakNotes)
+    {
+      var note = noteFromData(songNoteData[i]);
+      note.active = false;
+      if (note.holdNote != null) note.holdNote.active = false;
+    }
+
+    for (i in 0...maxSplashes)
+    {
+      playNoteSplash(0).active = false;
+    }
+
+    for (i in 0...4)
+    {
+      playHoldCover(0).active = false;
+    }
+
+    for (i in 0...comboPopups.maxPopups)
+    {
+      comboPopups.playJudgement('sick').active = false;
+      for (i in comboPopups.playCombo(0)) i.active = false;
+    }
   }
 
   public function sortNotes(?notes:Array<SongNoteData>):Array<SongNoteData>
@@ -591,7 +646,7 @@ class Strumline extends InputObject
     return noteSplash;
   }
 
-  public function playHoldCover(dir:Int, hold:HoldNote):HoldCover
+  public function playHoldCover(dir:Int, ?hold:HoldNote):HoldCover
   {
     if (!canSplash) return null;
     var cover:HoldCover;
@@ -606,7 +661,7 @@ class Strumline extends InputObject
       cover = new HoldCover(holdCovers, noteStyleId, dir);
     }
 
-    hold.cover = cover;
+    if (hold != null) hold.cover = cover;
 
     cover.active = true;
 

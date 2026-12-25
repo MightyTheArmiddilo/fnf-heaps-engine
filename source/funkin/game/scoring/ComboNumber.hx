@@ -48,6 +48,21 @@ class ComboNumber extends Sprite
     this.noteStyleId = noteStyleId;
   }
 
+  public function reset(num:String, noteStyleId:String = 'funkin')
+  {
+    yVelocity = Random.float(-78, -38);
+    xVelocity = Random.float(-4, 4);
+    yDrag = -yVelocity - 20;
+    xDrag = xVelocity / -3;
+    speed = 6;
+    fade = 0.35;
+    alpha = 1;
+
+    number = num;
+
+    this.noteStyleId = noteStyleId;
+  }
+
   override function sync(ctx:h2d.RenderContext)
   {
     super.sync(ctx);
@@ -59,5 +74,6 @@ class ComboNumber extends Sprite
     xVelocity += xDrag * dt * speed;
 
     alpha -= fade * dt * speed;
+    if (alpha <= 0) active = false;
   }
 }
