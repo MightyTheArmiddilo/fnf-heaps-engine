@@ -1,5 +1,7 @@
 package funkin.ui.overlay;
 
+import funkin.graphics.InputObject;
+import funkin.util.HeapsUtil;
 import funkin.util.MemoryUtil;
 import h2d.Object;
 import h2d.Graphics;
@@ -8,7 +10,7 @@ import h2d.Bitmap;
 import h2d.RenderContext;
 import h3d.mat.Texture;
 
-class DebugOverlay extends Object
+class DebugOverlay extends InputObject
 {
   public static final DISPLAY_WIDTH:Int = 234;
   public static final DISPLAY_RIM:Float = 4;
@@ -27,10 +29,10 @@ class DebugOverlay extends Object
       displayBG = new Bitmap(null, this);
       refreshGraphic();
       addChild(debugTxt);
-      displayBG.x += 10;
-      displayBG.y += 10;
-      debugTxt.x += displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
-      debugTxt.y += displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
+      displayBG.x = 10;
+      displayBG.y = 10;
+      debugTxt.x = displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
+      debugTxt.y = displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
     }
     else
     {
@@ -45,6 +47,19 @@ class DebugOverlay extends Object
 
   public var showCache:Bool = true;
 
+  public var hovered:Bool = false;
+  public var beingHeld:Bool = false;
+  public var locked:Bool = false;
+
+  public var prevX:Float = 0;
+  public var prevY:Float = 0;
+
+  public var prevMouseX:Float = 0;
+  public var prevMouseY:Float = 0;
+
+  public var mouseDeltaX:Float = 0;
+  public var mouseDeltaY:Float = 0;
+
   private var displayBG:Bitmap;
   private var debugTxt:Text;
 
@@ -57,6 +72,24 @@ class DebugOverlay extends Object
   {
     if (debugTxt != null && displayBG != null && children.contains(displayBG) && children.contains(debugTxt))
     {
+      var win = HeapsUtil.getAppWithScene(getScene()).win;
+      hovered = win.mouseX > displayBG.x
+        && win.mouseX < displayBG.x + displayBG.tile.width
+        && win.mouseY > displayBG.y
+        && win.mouseY < displayBG.y + displayBG.tile.height;
+
+      if (beingHeld)
+      {
+        mouseDeltaX = win.mouseX - prevMouseX;
+        mouseDeltaY = win.mouseY - prevMouseY;
+
+        displayBG.x = prevX + mouseDeltaX;
+        displayBG.y = prevY + mouseDeltaY;
+
+        debugTxt.x = displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
+        debugTxt.y = displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
+      }
+
       debugTxt.text = 'FPS: ' + Std.string(Math.floor(h3d.Engine.getCurrent().fps));
       var mem = MemoryUtil.getMemory();
       var noFormat = MemoryUtil.getMemory(null, false);
@@ -80,6 +113,44 @@ class DebugOverlay extends Object
     }
 
     super.sync(ctx);
+  }
+
+  override function mousePush(event:ControlEvent):Void
+  {
+    if (locked) return;
+    if (hovered)
+    {
+      var win = HeapsUtil.getAppWithScene(getScene()).win;
+      prevX = displayBG.x;
+      prevY = displayBG.y;
+      prevMouseX = win.mouseX;
+      prevMouseY = win.mouseY;
+      beingHeld = true;
+    }
+  }
+
+  override function mouseRelease(event:ControlEvent):Void
+  {
+    if (beingHeld)
+    {
+      var win = HeapsUtil.getAppWithScene(getScene()).win;
+
+      mouseDeltaX = win.mouseX - prevMouseX;
+      mouseDeltaY = win.mouseY - prevMouseY;
+
+      displayBG.x = prevX + mouseDeltaX;
+      displayBG.y = prevY + mouseDeltaY;
+
+      debugTxt.x = displayBG.x + DISPLAY_RIM + DISPLAY_PADDING;
+      debugTxt.y = displayBG.y + DISPLAY_RIM + DISPLAY_PADDING;
+
+      beingHeld = false;
+    }
+  }
+
+  override function keyPush(event:ControlEvent):Void
+  {
+    if (KeyCodes.fromInt(event.keyCode) == 'F7') locked = !locked;
   }
 
   function needsRefresh():Bool
