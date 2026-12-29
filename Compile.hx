@@ -110,6 +110,10 @@ class Compile
       }
     }
 
+    if (params.debug) setHaxeDefine('debug');
+    else
+      setHaxeDefine('hlgen.makefile', true, 'hxcpp');
+
     if (params.main == null) setHaxeMain('Main');
 
     var compilePath = params.debug ? 'export/windows/debug/bin/Main.hl' : 'export/windows/release/c/Main.c';
@@ -201,9 +205,6 @@ class Compile
 
   static function setupDefines():Void
   {
-    if (params.debug) setHaxeDefine('debug');
-    else
-      setHaxeDefine('hlgen.makefile', true, 'hxcpp');
     setHaxeDefine('multidriver');
     setHaxeDefine('no-deprecation-warnings');
     setHaxeDefine('resourcesPath', true, 'assets');
@@ -334,7 +335,7 @@ class HaxeMacro
 
   public function toArgs():Array<String>
   {
-    return dump ? ['--macro', id] : [];
+    return ['--macro', id];
   }
 
   public function toString():String

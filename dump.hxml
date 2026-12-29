@@ -20,9 +20,9 @@
 
 --macro addMetadata('@:build(funkin.macro.CacheMacro.buildSound())', 'miniaudio.Miniaudio.Sound')
 
---macro include('funkin.game.scoring.builtin')
+--macro addMetadata('@:build(funkin.macro.CacheMacro.buildTexture())', 'h3d.mat.Texture')
 
--D debug
+--macro include('funkin.game.scoring.builtin')
 
 -D multidriver
 
@@ -35,3 +35,5 @@
 -D windowSize=1280x720
 
 -D windowTitle=Friday Night Funkin': Heaps Engine
+
+-D debug

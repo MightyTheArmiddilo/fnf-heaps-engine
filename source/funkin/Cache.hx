@@ -60,11 +60,14 @@ class CacheSet<T:Disposable>
 
   public function cleanup(permanent:Bool = false, all:Bool = false)
   {
+    var disposed = [];
+
     for (entry in current.keys())
     {
       if (current[entry] is h2d.Tile && cast(current[entry], h2d.Tile).isDisposed()) continue;
       current[entry].dispose();
       current.remove(entry);
+      disposed.push(current[entry]);
     }
 
     if (permanent)
@@ -74,6 +77,7 @@ class CacheSet<T:Disposable>
         if (this.permanent[entry] is h2d.Tile && cast(this.permanent[entry], h2d.Tile).isDisposed()) continue;
         this.permanent[entry].dispose();
         this.permanent.remove(entry);
+        disposed.push(this.permanent[entry]);
       }
     }
 
@@ -86,6 +90,11 @@ class CacheSet<T:Disposable>
       }
 
       this.all = [];
+    }
+    else
+    {
+      for (entry in disposed)
+        this.all.remove(entry);
     }
   }
 

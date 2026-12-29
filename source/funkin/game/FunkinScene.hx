@@ -1,5 +1,8 @@
 package funkin.game;
 
+import funkin.ui.loading.LoadingScene;
+import funkin.data.SongHandler;
+import funkin.game.song.Song;
 import funkin.data.NoteStyleHandler;
 import funkin.ui.loading.LoadingScene.AssetPath;
 import funkin.graphics.Yuri;
@@ -11,7 +14,7 @@ import funkin.graphics.Tile;
 import funkin.graphics.Sprite;
 import funkin.game.notes.StrumlineNote;
 import hxd.Event;
-import funkin.util.vslice.VSliceChartConverter;
+import funkin.util.vslice.VSliceConverter;
 import funkin.game.notes.Strumline;
 import hxd.Key;
 import funkin.audio.Sound;
@@ -24,65 +27,90 @@ import h2d.RenderContext;
  * The Scene holding the main gameplay of Friday Night Funkin'.
  */
 // TODO: There seems to be a lagspike sometimes when the player starts playing notes after a moment of not hitting any.
+
 @:access(hxd.res.Sound)
 class FunkinScene extends MusicBeatScene
 {
-  public static function queryAssets():Array<AssetPath>
+  public static function queryAssets(params:FunkinParams):Array<AssetPath>
   {
     var results = [];
 
     results = results.concat(NoteStyleHandler.queryAssets('funkin'));
 
-    results.push({path: 'game/songs/blissful-erect/Inst.ogg', type: SOUND});
-    results.push({path: 'game/songs/blissful-erect/Voices-qt.ogg', type: SOUND});
-    results.push({path: 'game/songs/blissful-erect/Voices-bf.ogg', type: SOUND});
-    results.push({path: 'game/songs/blissful-erect/chart.json', type: TEXT});
+    results = results.concat(SongHandler.queryAssets(params.song, params.variation));
 
     return results;
   }
 
-  var songId:String = 'blissful-erect';
+  public var params:FunkinParams;
 
-  var inst:Sound;
-  var oppVocals:Sound;
-  var playerVocals:Sound;
+  public var song:Null<Song>;
 
-  var gamePaused:Bool = false;
+  public var songId(get, never):String;
 
-  var playerStrumline:Strumline;
-  var opponentStrumline:Strumline;
+  function get_songId():String
+    return song?.id ?? '';
 
-  var scoreTxt:Text;
-  var missesTxt:Text;
+  public var difficulty:String;
 
-  var activeNotesTxt:Text;
-  var totalNotesTxt:Text;
-  var activeHoldNotesTxt:Text;
-  var totalHoldNotesTxt:Text;
-  var debugInfo:Bool = false;
+  public var variation(get, never):String;
 
-  var peaks:Object;
+  function get_variation():String
+  {
+    return song?.variation ?? '';
+  }
+
+  public var inst:Sound;
+  public var oppVocals:Sound;
+  public var playerVocals:Sound;
+
+  public var gamePaused:Bool = false;
+
+  public var playerStrumline:Strumline;
+  public var opponentStrumline:Strumline;
+
+  public var scoreTxt:Text;
+  public var missesTxt:Text;
+
+  public var activeNotesTxt:Text;
+  public var totalNotesTxt:Text;
+  public var activeHoldNotesTxt:Text;
+  public var totalHoldNotesTxt:Text;
+  public var debugInfo:Bool = false;
+
+  public function new(params:FunkinParams)
+  {
+    super();
+    this.params = params;
+
+    constructor = () -> new LoadingScene(queryAssets.bind(params), () -> new FunkinScene(params));
+  }
 
   override public function create()
   {
     super.create();
 
-    var bg = new Sprite(this);
-    bg.tile = Tile.fromh2d(h2d.Tile.fromColor(0xFF555555, width, height));
+    song = SongHandler.get(params.song, params.variation);
+    difficulty = params.difficulty;
 
-    peaks = new Object(this);
-    peaks.y = 100;
+    trace('Loading song ${song.name} (${song.id}) $difficulty.');
+
+    var bg = new Sprite(this);
+    bg.tile = Tile.fromColor(0xFF555555, width, height);
 
     trace(' AUDIO '.bg_red() + ' Loading instrumental...');
-    inst = Cache.sounds.get('game/songs/$songId/Inst.ogg');
+    var instPath = song.getInstPath();
+    inst = Cache.sounds.get(instPath);
 
     trace(' AUDIO '.bg_red() + ' Loading opponent vocals...');
-    oppVocals = Cache.sounds.get('game/songs/$songId/Voices-qt.ogg');
+    var oppPath = song.getVocalPaths()[1] ?? song.getVocalPaths()[0];
+    oppVocals = Cache.sounds.get(oppPath);
 
     trace(' AUDIO '.bg_red() + ' Loading player vocals...');
-    playerVocals = Cache.sounds.get('game/songs/$songId/Voices-bf.ogg');
+    var playPath = song.getVocalPaths()[0];
+    playerVocals = Cache.sounds.get(playPath);
 
-    playerStrumline = new Strumline(this, 'funkin', playerVocals, 'pbot1', this);
+    playerStrumline = new Strumline(this, 'player', 'funkin', playerVocals, 'pbot1', this);
     playerStrumline.x = (width / 2 + Constants.STRUMLINE_X_OFFSET);
     playerStrumline.y = Preferences.downscroll ? height - playerStrumline.getBounds().height - Constants.STRUMLINE_Y_OFFSET : Constants.STRUMLINE_Y_OFFSET;
     playerStrumline.isPlayerControlled = true;
@@ -90,7 +118,7 @@ class FunkinScene extends MusicBeatScene
     playerStrumline.comboPopups.x = width / 3 * 2;
     playerStrumline.comboPopups.y = height / 3;
 
-    opponentStrumline = new Strumline(this, 'funkin', oppVocals, 'pbot1', this);
+    opponentStrumline = new Strumline(this, 'opponent', 'funkin', oppVocals, 'pbot1', this);
     opponentStrumline.x = (Constants.STRUMLINE_X_OFFSET);
     opponentStrumline.y = Preferences.downscroll ? height - opponentStrumline.getBounds().height - Constants.STRUMLINE_Y_OFFSET : Constants.STRUMLINE_Y_OFFSET;
     opponentStrumline.isPlayerControlled = false;
@@ -99,8 +127,8 @@ class FunkinScene extends MusicBeatScene
     opponentStrumline.comboPopups.y = height / 3;
 
     trace(' DATA '.bg_cyan() + ' Loading chart...');
-    playerStrumline.loadFromChart(VSliceChartConverter.convertChart(Res.load('game/songs/$songId/chart.json').toText(), 0, 'nightmare'));
-    opponentStrumline.loadFromChart(VSliceChartConverter.convertChart(Res.load('game/songs/$songId/chart.json').toText(), 1, 'nightmare'));
+    playerStrumline.loadFromChart(song.difficulties[difficulty]);
+    opponentStrumline.loadFromChart(song.difficulties[difficulty]);
 
     scoreTxt = new Text(hxd.res.DefaultFont.get(), this);
     scoreTxt.scale(2);
@@ -144,9 +172,9 @@ class FunkinScene extends MusicBeatScene
 
   public function startSong():Void
   {
-    inst.play(false, 1);
-    oppVocals.play(false, 1);
-    playerVocals.play(false, 1);
+    if (inst != null) inst.play(false, 1);
+    if (oppVocals != null) oppVocals.play(false, 1);
+    if (playerVocals != null) playerVocals.play(false, 1);
   }
 
   override function sync(ctx:RenderContext)
@@ -211,18 +239,28 @@ class FunkinScene extends MusicBeatScene
     {
       playerStrumline.noteStyleId = playerStrumline.noteStyleId == 'funkin' ? 'pixel' : 'funkin';
     }
+
+    if (inst != null && playerStrumline.connectedSound == null) playerStrumline.time = inst.time;
+    if (inst != null && opponentStrumline.connectedSound == null) opponentStrumline.time = inst.time;
   }
 
   override function dispose()
   {
     super.dispose();
 
-    inst.stop();
-    oppVocals.stop();
-    playerVocals.stop();
+    if (inst != null) inst.stop();
+    if (oppVocals != null) oppVocals.stop();
+    if (playerVocals != null) playerVocals.stop();
 
-    inst.dispose();
-    oppVocals.dispose();
-    playerVocals.dispose();
+    if (inst != null) inst.dispose();
+    if (oppVocals != null) oppVocals.dispose();
+    if (playerVocals != null) playerVocals.dispose();
   }
+}
+
+typedef FunkinParams =
+{
+  var song:String;
+  var ?variation:String;
+  var difficulty:String;
 }

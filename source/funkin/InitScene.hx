@@ -19,6 +19,13 @@ class InitScene extends funkin.ui.Scene
 
     Main.initializeCache();
 
-    Global.contexts[0].app.setScene(new funkin.ui.loading.LoadingScene(funkin.game.FunkinScene.queryAssets, () -> new funkin.game.FunkinScene()));
+    var params =
+      {
+        song: 'blissful',
+        variation: 'erect',
+        difficulty: 'nightmare'
+      };
+    Global.contexts[0].app.setScene(new funkin.ui.loading.LoadingScene(funkin.game.FunkinScene.queryAssets.bind(params),
+      () -> new funkin.game.FunkinScene(params)));
   }
 }

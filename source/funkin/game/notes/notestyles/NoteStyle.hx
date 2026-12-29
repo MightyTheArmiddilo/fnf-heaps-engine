@@ -213,11 +213,11 @@ class NoteStyle
 
     var path = data.assets.hold.assetPath;
     var png = '$path.png';
-    var fullTile:Tile;
-    if (Cache.tiles.exists(png)) fullTile = Tile.fromh2d(Cache.tiles.get(png));
+    var fullTile:h2d.Tile;
+    if (Cache.tiles.exists(png)) fullTile = Cache.tiles.get(png);
     else
     {
-      fullTile = Tile.fromh2d(hxd.Res.load(png).toTile());
+      fullTile = hxd.Res.load(png).toTile();
       Cache.tiles.add(fullTile, png);
     }
     note.smooth = !data.pixel;
@@ -412,7 +412,7 @@ class NoteStyle
     }
     else
     {
-      number.tile = Tile.fromh2d(h2d.Tile.fromColor(0xFFFFFFFF, 1, 1, 0));
+      number.tile = Tile.fromColor(0xFFFFFFFF, 1, 1, 0);
     }
 
     return number;

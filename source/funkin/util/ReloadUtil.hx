@@ -26,6 +26,11 @@ class ReloadUtil
     funkin.Cache.cleanup(true, true);
     funkin.data.NoteStyleHandler.cleanup();
     hxd.Res.loader.dispose();
+    for (app in Global.contexts)
+    {
+      app.app.s2d.removeChildren();
+      app.app.s3d.removeChildren();
+    }
     hl.Gc.major();
     Main.setupFileSystem(assetsPath);
     Main.initializeClasses();
@@ -66,7 +71,7 @@ class ReloadUtil
         return Type.createInstance(cls, []);
       };
       if (s2d is funkin.ui.Scene && cast(s2d, funkin.ui.Scene).constructor != null) constructor = cast(s2d, funkin.ui.Scene).constructor;
-      app.app.setScene(new funkin.ui.loading.LoadingScene(Reflect.field(cls, 'queryAssets'), () -> constructor()));
+      app.app.setScene(constructor());
     }
   }
 }

@@ -53,7 +53,7 @@ class Main
     @:privateAccess startingApp.win.window.center();
     startingApp.win.title = title;
     startingApp.win.vsync = false;
-    startingApp.win.setIcon(funkin.macro.AppIcon.getAppIcon().toImage().toBitmap());
+    startingApp.win.setIcon(funkin.macro.AppIcon.getAppIcon().toBitmap());
 
     initializeClasses();
 
@@ -74,6 +74,8 @@ class Main
 
     funkin.data.NoteStyleHandler.initialize();
 
+    funkin.data.SongHandler.initialize();
+
     funkin.game.scoring.Scoring.initialize();
 
     miniaudio.Miniaudio.init();
@@ -88,7 +90,7 @@ class Main
   {
     funkin.Cache.textures.add(hxd.res.DefaultFont.get().tile.getTexture(), 'font:heaps-default', true);
 
-    for (i in 0...128)
+    for (i in 0...1111998)
     {
       if (hxd.res.DefaultFont.get().hasChar(i)) funkin.Cache.tiles.add(hxd.res.DefaultFont.get().getChar(i).t, 'font:heaps-default:$i', true);
     }

@@ -5,8 +5,9 @@ class AppIcon
 {
   static var icon:haxe.io.Bytes;
 
-  public static function getAppIcon():hxd.res.Any
+  public static function getAppIcon():hxd.res.Image
   {
-    return hxd.res.Any.fromBytes('icon64.png', icon);
+    var entry = new hxd.fs.BytesFileSystem.BytesFileEntry('icon64.png', icon);
+    return new hxd.res.Image(entry);
   }
 }

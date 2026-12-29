@@ -70,7 +70,7 @@ class Sprite extends Drawable
     if (hasHitbox)
     {
       hitbox = new Sprite(this);
-      hitbox.tile = Tile.fromh2d(h2d.Tile.fromColor(0xFFFF00FF, 1, 1, 0.25));
+      hitbox.tile = Tile.fromColor(0xFFFF00FF, 1, 1, 0.25);
       hitbox.visible = showHitbox;
     }
   }
@@ -204,7 +204,7 @@ class Sprite extends Drawable
       emitTile(ctx, tile);
       return;
     }
-    if (tile == null) tile = Tile.fromh2d(h2d.Tile.fromColor(0xFF00FF));
+    if (tile == null) tile = Tile.fromColor(0xFF00FF);
     var ow = tile.width;
     var oh = tile.height;
     @:privateAccess {

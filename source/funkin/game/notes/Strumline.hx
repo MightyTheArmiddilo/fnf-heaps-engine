@@ -1,5 +1,6 @@
 package funkin.game.notes;
 
+import funkin.data.SongData.SongDifficultyData;
 import funkin.graphics.Tile;
 import funkin.graphics.Sprite;
 import funkin.game.scoring.ComboPopups;
@@ -117,13 +118,17 @@ class Strumline extends InputObject
     return NoteStyleHandler.noteStyles[noteStyleId];
   }
 
-  public function new(?parent:Object, noteStyleId:String = 'funkin', ?sound:Sound, scoreSystem:String = 'pbot1', ?comboPopupParent:Object)
+  public var id:Null<String>;
+
+  public function new(?parent:Object, ?id:String, noteStyleId:String = 'funkin', ?sound:Sound, scoreSystem:String = 'pbot1', ?comboPopupParent:Object)
   {
     if (comboPopupParent != null) comboPopups = new ComboPopups(comboPopupParent, noteStyleId);
 
     super(parent);
 
     if (comboPopupParent == null) comboPopups = new ComboPopups(this, noteStyleId);
+
+    this.id = id;
 
     connectedSound = sound;
 
@@ -339,9 +344,12 @@ class Strumline extends InputObject
     }
   }
 
-  public function loadFromChart(chart:SongChartData):Void
+  public function loadFromChart(chart:SongDifficultyData):Void
   {
-    songNoteData = chart.notes;
+    songNoteData = [];
+
+    for (n in chart.notes)
+      if (n.strum == id) songNoteData.push(n);
 
     nextNoteIndex = -1;
 
@@ -598,6 +606,7 @@ class Strumline extends InputObject
 
         if (judgement != 'miss')
         {
+          if (note == null) continue;
           playConfirm(noteDir);
           // if there's still a hold note that depends on this note,
           // keep it active so it doesn't respawn with new data
